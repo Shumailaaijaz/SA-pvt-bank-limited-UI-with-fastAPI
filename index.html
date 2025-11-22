@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Banking App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .glass-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .tab-active {
+            background: white;
+            color: #4f46e5;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-inactive {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse-anim {
+            animation: pulse 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- Notifications -->
+    <div id="notification" class="fixed top-5 right-5 hidden z-50 transform transition-all duration-300">
+        <div class="glass-container bg-white/90 rounded-lg p-4 flex items-center gap-3 shadow-xl">
+            <div id="notif-icon" class="rounded-full p-2"></div>
+            <div>
+                <h4 id="notif-title" class="font-bold text-gray-800"></h4>
+                <p id="notif-msg" class="text-sm text-gray-600"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <div id="login-section" class="w-full max-w-md slide-up">
+        <h1 class="text-4xl font-bold text-center text-white mb-8 drop-shadow-md">💎 Modern Banking</h1>
+        
+        <div class="glass-container rounded-2xl p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-white mb-2">Welcome Back</h2>
+                <p class="text-white/80">Sign in to your account</p>
+            </div>
+
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label class="block text-white text-sm font-semibold mb-2">Username</label>
+                    <input type="text" id="username" class="input-field w-full rounded-xl px-4 py-3" placeholder="Enter your username" required>
+                </div>
+                <div>
+                    <label class="block text-white text-sm font-semibold mb-2">PIN Code</label>
+                    <input type="password" id="pin" class="input-field w-full rounded-xl px-4 py-3" placeholder="Enter 4-digit PIN" maxlength="4" required>
+                </div>
+                <button type="submit" class="btn-primary w-full text-white font-bold py-3 rounded-xl shadow-lg">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="mt-8 p-4 bg-white/10 rounded-xl text-center">
+                <p class="text-white font-bold mb-2">Demo Accounts:</p>
+                <p class="text-white/80 text-sm">shumaila / 1122 &bull; ali / 3333 &bull; anas / 2222</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="w-full max-w-4xl hidden slide-up">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-white">Welcome, <span id="user-display">User</span>! 👋</h1>
+            <button onclick="logout()" class="bg-white/20 hover:bg-white/30 text-white px-6 py-2 rounded-lg transition font-semibold backdrop-blur-sm">
+                Logout
+            </button>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="balance-card rounded-3xl p-8 mb-8 text-white relative overflow-hidden">
+            <div class="relative z-10">
+                <div class="text-sm uppercase tracking-wider opacity-80 font-semibold mb-2">Total Balance</div>
+                <div class="text-6xl font-bold mb-4">$<span id="balance-display">0.00</span></div>
+                <div class="opacity-80" id="last-updated">Last updated: Just now</div>
+            </div>
+            <div class="absolute right-0 top-0 h-full w-1/2 bg-white/5 transform skew-x-12 translate-x-12"></div>
+        </div>
+
+        <!-- Main Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Tabs & Forms -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Tabs -->
+                <div class="flex space-x-4 mb-6">
+                    <button onclick="switchTab('deposit')" id="tab-deposit" class="tab-active flex-1 py-3 rounded-xl font-bold transition duration-300">
+                        💰 Deposit
+                    </button>
+                    <button onclick="switchTab('transfer')" id="tab-transfer" class="tab-inactive flex-1 py-3 rounded-xl font-bold transition duration-300">
+                        🔄 Transfer
+                    </button>
+                </div>
+
+                <!-- Deposit Form -->
+                <div id="view-deposit" class="glass-container rounded-2xl p-6">
+                    <h3 class="text-xl font-bold text-white mb-4">Deposit Funds</h3>
+                    <form id="deposit-form" class="space-y-4">
+                        <div>
+                            <label class="block text-white text-sm mb-2">Amount ($)</label>
+                            <input type="number" id="deposit-amount" class="input-field w-full rounded-xl px-4 py-3" placeholder="0.00" min="0.01" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn-primary w-full text-white font-bold py-3 rounded-xl shadow-lg mt-4">
+                            Confirm Deposit
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Transfer Form -->
+                <div id="view-transfer" class="glass-container rounded-2xl p-6 hidden">
+                    <h3 class="text-xl font-bold text-white mb-4">Transfer Funds</h3>
+                    <form id="transfer-form" class="space-y-4">
+                        <div>
+                            <label class="block text-white text-sm mb-2">Recipient Username</label>
+                            <input type="text" id="recipient-name" class="input-field w-full rounded-xl px-4 py-3" placeholder="Enter username" required>
+                        </div>
+                        <div>
+                            <label class="block text-white text-sm mb-2">Amount ($)</label>
+                            <input type="number" id="transfer-amount" class="input-field w-full rounded-xl px-4 py-3" placeholder="0.00" min="0.01" step="0.01" required>
+                        </div>
+                        <div>
+                            <label class="block text-white text-sm mb-2">Confirm Your PIN</label>
+                            <input type="password" id="transfer-pin" class="input-field w-full rounded-xl px-4 py-3" placeholder="4-digit PIN" maxlength="4" required>
+                        </div>
+                        <button type="submit" class="btn-primary w-full text-white font-bold py-3 rounded-xl shadow-lg mt-4">
+                            Send Money
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Transactions -->
+            <div class="glass-container rounded-2xl p-6 h-full">
+                <h3 class="text-xl font-bold text-white mb-6">Recent Activity</h3>
+                <div id="transaction-list" class="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                    <!-- Transactions will be injected here -->
+                    <div class="text-white/60 text-center py-8">No transactions yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8000";
+        let currentUser = null;
+        let transactions = [];
+
+        // UI Switching
+        function switchTab(tab) {
+            // Reset tabs
+            document.getElementById('tab-deposit').className = 'tab-inactive flex-1 py-3 rounded-xl font-bold transition duration-300';
+            document.getElementById('tab-transfer').className = 'tab-inactive flex-1 py-3 rounded-xl font-bold transition duration-300';
+            
+            // Hide views
+            document.getElementById('view-deposit').classList.add('hidden');
+            document.getElementById('view-transfer').classList.add('hidden');
+
+            // Activate selected
+            document.getElementById(`tab-${tab}`).className = 'tab-active flex-1 py-3 rounded-xl font-bold transition duration-300';
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+        }
+
+        function showNotification(title, message, type) {
+            const notif = document.getElementById('notification');
+            const icon = document.getElementById('notif-icon');
+            const titleEl = document.getElementById('notif-title');
+            const msgEl = document.getElementById('notif-msg');
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+            
+            if (type === 'success') {
+                icon.innerHTML = '<i class="fas fa-check text-white text-xl"></i>';
+                icon.className = 'bg-green-500 rounded-full p-2 w-10 h-10 flex items-center justify-center';
+            } else {
+                icon.innerHTML = '<i class="fas fa-exclamation text-white text-xl"></i>';
+                icon.className = 'bg-red-500 rounded-full p-2 w-10 h-10 flex items-center justify-center';
+            }
+
+            notif.classList.remove('hidden');
+            notif.classList.add('pulse-anim');
+            
+            setTimeout(() => {
+                notif.classList.add('hidden');
+                notif.classList.remove('pulse-anim');
+            }, 3000);
+        }
+
+        function renderTransactions() {
+            const list = document.getElementById('transaction-list');
+            list.innerHTML = '';
+
+            if (transactions.length === 0) {
+                list.innerHTML = '<div class="text-white/60 text-center py-8">No transactions yet</div>';
+                return;
+            }
+
+            transactions.forEach(t => {
+                const isDeposit = t.type === 'deposit';
+                const color = isDeposit ? 'text-green-500' : 'text-red-500';
+                const icon = isDeposit ? 'fa-arrow-down' : 'fa-arrow-up';
+                const sign = isDeposit ? '+' : '-';
+
+                const item = `
+                    <div class="bg-white rounded-xl p-4 flex justify-between items-center shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-gray-100 p-2 rounded-lg">
+                                <i class="fas ${icon} ${color}"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-800">${t.description}</div>
+                                <div class="text-xs text-gray-500">${t.time}</div>
+                            </div>
+                        </div>
+                        <div class="font-bold text-lg ${color}">${sign}$${parseFloat(t.amount).toFixed(2)}</div>
+                    </div>
+                `;
+                list.innerHTML += item;
+            });
+        }
+
+        // API Calls
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const pin = document.getElementById('pin').value;
+
+            try {
+                const res = await fetch(`${API_URL}/authenticate`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name: username, pin_number: parseInt(pin) })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    currentUser = data.name;
+                    
+                    // Update UI
+                    document.getElementById('login-section').classList.add('hidden');
+                    document.getElementById('dashboard-section').classList.remove('hidden');
+                    document.getElementById('user-display').innerText = data.name;
+                    document.getElementById('balance-display').innerText = data.bank_balance.toFixed(2);
+                    
+                    // Add login transaction
+                    transactions.unshift({
+                        type: 'login',
+                        description: 'Account Accessed',
+                        amount: 0,
+                        time: new Date().toLocaleString()
+                    });
+                    renderTransactions();
+                } else {
+                    showNotification('Login Failed', 'Invalid credentials. Please try again.', 'error');
+                }
+            } catch (err) {
+                showNotification('Error', 'Could not connect to server. Is it running?', 'error');
+            }
+        });
+
+        document.getElementById('deposit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+
+            try {
+                const res = await fetch(`${API_URL}/deposit`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name: currentUser, amount: amount })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('balance-display').innerText = data.bank_balance.toFixed(2);
+                    document.getElementById('deposit-amount').value = '';
+                    
+                    transactions.unshift({
+                        type: 'deposit',
+                        description: 'Deposit Funds',
+                        amount: amount,
+                        time: new Date().toLocaleString()
+                    });
+                    renderTransactions();
+                    showNotification('Success', `Successfully deposited $${amount}`, 'success');
+                } else {
+                    const err = await res.json();
+                    showNotification('Failed', err.detail.error || 'Deposit failed', 'error');
+                }
+            } catch (err) {
+                showNotification('Error', 'Connection failed', 'error');
+            }
+        });
+
+        document.getElementById('transfer-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const recipient = document.getElementById('recipient-name').value;
+            const amount = parseFloat(document.getElementById('transfer-amount').value);
+            const pin = document.getElementById('transfer-pin').value;
+
+            try {
+                const res = await fetch(`${API_URL}/bank-transfer`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        sender_name: currentUser,
+                        sender_pin: parseInt(pin),
+                        recipient_name: recipient,
+                        amount: amount
+                    })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('balance-display').innerText = data.sender.updated_balance.toFixed(2);
+                    document.getElementById('transfer-amount').value = '';
+                    document.getElementById('transfer-pin').value = '';
+                    
+                    transactions.unshift({
+                        type: 'transfer',
+                        description: `Transfer to ${recipient}`,
+                        amount: amount,
+                        time: new Date().toLocaleString()
+                    });
+                    renderTransactions();
+                    showNotification('Success', `Transferred $${amount} to ${recipient}`, 'success');
+                } else {
+                    const err = await res.json();
+                    const msg = err.detail ? (err.detail.error || err.detail) : 'Transfer failed';
+                    showNotification('Failed', msg, 'error');
+                }
+            } catch (err) {
+                showNotification('Error', 'Connection failed', 'error');
+            }
+        });
+
+        function logout() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
